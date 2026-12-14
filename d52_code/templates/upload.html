@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>{{ title }}</title>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p>강사가 제공한 비식별 JPG 또는 PNG 사진 한 장을 선택하세요.</p>
+  {% if error %}
+  <p role="alert">{{ error }}</p>
+  {% endif %}
+  {# 선택한 파일을 image 필드에 담아 POST /result로 전송한다. 이미지 파일은 multipart/form-data통해 인코딩되어
+     FileStorage 객체로 파이썬 코드에 제출된다. JSON이랑 비슷한거 같다, 이건 파일을 옮기긴 하지만. #}
+  <form action="/result" method="post" enctype="multipart/form-data">
+    <label for="image">사진 파일</label>
+    <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png" required>
+    <button type="submit">판독하기</button>
+      <button type="submit" formaction="/api/analyze">JSON 응답 보기</button>
+  </form>
+  <p><a href="/">처음으로</a></p>
+</body>
+</html>

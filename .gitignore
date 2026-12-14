@@ -1,9 +1,15 @@
-# d로 시작하고 바로 뒤에 숫자가 오는 실습 폴더의 파이썬 소스만 포함한다.
+# 번호가 붙은 실습 폴더의 파이썬 소스를 포함한다.
 *
 !/.gitignore
 !/d[0-9]*/
 !/d[0-9]*/**/
 !/d[0-9]*/**/*.py
+
+# D52 앱에 필요한 화면 템플릿과 실행 안내도 포함한다.
+!/d52_code/templates/*.html
+!/d52_code/README.md
+!/d52_code_no_comments/templates/*.html
+!/d52_code_no_comments/README.md
 
 # 실습 폴더 내부의 가상 환경과 파이썬 캐시도 제외한다.
 **/.venv/

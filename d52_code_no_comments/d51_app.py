@@ -11,9 +11,9 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 UPLOAD_DIR = Path(__file__).with_name("uploads")
 PHOTO_SUFFIXES = {".jpg", ".jpeg", ".png"}
 
-
-@app.route("/")
 # 라우팅, 해당 경로로 접속시 index.html을 반환
+@app.route("/")
+
 def home():
     return render_template("index.html", title="내 AI 판독 페이지")
 
@@ -50,11 +50,12 @@ def analyze_upload():
     # 위에서 만든 디렉토리(dir=UPLOAD_DIR)에 임시 디렉토리 folder생성
     with TemporaryDirectory(dir=UPLOAD_DIR) as folder:
         # Path는 pathlib 모듈의 클래스로 파일, 폴더 경로를 다룬다
-        # folder 문자열 경로를 객체로 생성, 저장되는 파일 명을 "photo"로 지정
+        # folder 문자열 경로를 객체로 생성, 저장되는 파일명을 "photo"로 지정
         image_path = Path(folder) / "photo"
         # 만들어진 경로 객체에 이미지 파일 저장.
         photo.save(image_path)
         # 모듈 analyzer의 함수 analyze에 설정한 경로를 전달하여 로직 처리후 반환
+        # analyze는 key/value형태로 딕셔너리 반환
         return analyze(image_path)
 
 
@@ -81,19 +82,22 @@ def result():
     if data["result"] != "판독 불가":
         save_event(data["result"])
 
+    # data에는 analyze_upload의 반환 값이 들어가 있음 analyze_upload는 analyze를 반환받음
+    # 데이터 흐름 analyze_upload(경로 설정) -> analyze(이미지 분석, 결과 값 반환) -> result.html(data 쓸수 있음)
     return render_template("result.html", title="판독 결과", data=data)
 
 @app.route("/api/records")
 def api_records():
     records = []
-
+    # read_records()는 csv 파일의 데이터를 딕셔너리로 반환하는 함수
     for row in read_records():
+    # 반환 받은 딕셔너리를 다시 records에 차곡차곡 담기
         records.append({
             "time" : row["time"],
             "camera" : row["camera"],
             "result" : row["value"],
         })
-
+    # json포맷으로 변환 후 반환
     return jsonify(records)
 
 @app.route("/api/analyze", methods=["POST"])

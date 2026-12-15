@@ -61,9 +61,12 @@ def analyze(image_path):
     return {"result": shape, "detail": f"펴진 손가락 {count}개 (엄지 제외)"}
 
 
+# CSV파일 판독 후 딕셔너리로 반환
 def read_records():
     rows = []
+    # CSV파일 열기, 열린 파일의 이름을 csv_file로 사용
     with CSV_PATH.open(encoding="utf-8-sig", newline="") as csv_file:
+    # 방금 연 csv 파일의 지정된 이름 csv_file의 데이터를 딕셔너리에 차곡차곡 집어넣기
         for fields in csv.reader(csv_file):
             row = {
                 "time": fields[0],

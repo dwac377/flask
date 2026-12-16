@@ -37,6 +37,7 @@
      * 버튼을 누르면 페이지를 새로고침하지 않고 서버에서 최신 기록을 받아 표를 갱신한다.
      * async는 함수 안에서 await로 요청 결과를 기다릴 수 있게 한다.
      */
+    {# async는 비동기 함수다, 오래걸리는 작업이 끝날 때까지 기다리지 않고 다음 코드를 먼저 실행한다 #}
     async function loadRecords() {
       // querySelector는 페이지에서 요소를 찾는다. #load-status는 id가 load-status인 문단이다.
       const status = document.querySelector("#load-status");

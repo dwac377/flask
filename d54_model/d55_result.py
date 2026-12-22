@@ -3,10 +3,10 @@ from ultralytics import YOLO
 from ultralytics.utils import ASSETS  # ultralytics 가 함께 설치한 샘플 사진 폴더
 from pathlib import Path
 
-from d51_code.d51_analyzer import MODEL_PATH
-
-MODEL_PATH = Path(__file__).resolve().parent[1] / "models" / "yolo26n.pt"
-model = YOLO(str(MODEL_PATH))
+# parents[0] 은 d54_model, parents[1] 은 flask 프로젝트 폴더. 모델은 flask/models/ 에 둔다
+MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "yolo26n.pt"
+# 그 자리에 없으면 이름만 넘긴다. ultralytics 가 실행 폴더에서 찾고, 없으면 내려받는다
+model = YOLO(str(MODEL_PATH) if MODEL_PATH.is_file() else MODEL_PATH.name)
 result = model(ASSETS / "bus.jpg", verbose=False)[0]  # 사진 한 장을 보고, 첫 결과를 꺼낸다
 
 print("찾은 개수:", len(result.boxes))

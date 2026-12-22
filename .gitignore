@@ -11,6 +11,12 @@
 !/d52_code_no_comments/templates/*.html
 !/d52_code_no_comments/README.md
 
+# D54 앱에 필요한 화면 템플릿과 스타일도 포함한다.
+!/d54_app/templates/*.html
+!/d54_app/static/*.css
+!/d54_model/templates/*.html
+!/d54_model/static/*.css
+
 # D54 학습 자료(문서와 워크플로 그림)도 포함한다.
 !/d54_model/docs/*.md
 !/d54_model/docs/*.png

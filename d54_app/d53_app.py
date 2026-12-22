@@ -21,7 +21,7 @@ IP주소는 이제 사용자가 홈페이지에서 직접 입력하며
 
 # 카메라의 이름 유효성 검사
 def check_name(name):
-    return 1 <= len(name) <= 20 and name.isalnum
+    return 1 <= len(name) <= 20 and name.isalnum()
 # IP 주소 유효성 검사 -> bool은 반환 값을 명시해주는 파이썬 문법 안써도 된다.
 def check_address(text) -> bool:
     text = text.partition("/")[0]
@@ -93,7 +93,7 @@ def add_cameras() -> tuple:
 @app.route("/api/cameras/<name>", methods=["DELETE"])
 # 반환 값 명시 -> 튜플
 def delete_cameras(name) -> tuple:
-    # 유효성 검사 삭제하는 카메라 이름이 틀릴 시
+    # 유효성 검사 삭제하려는 카메라 이름이 틀릴 시
     if name not in cameras:
         return jsonify(error="미등록된 카메라")
     # 삭제

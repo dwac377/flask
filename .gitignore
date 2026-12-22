@@ -11,6 +11,10 @@
 !/d52_code_no_comments/templates/*.html
 !/d52_code_no_comments/README.md
 
+# D54 학습 자료(문서와 워크플로 그림)도 포함한다.
+!/d54_model/docs/*.md
+!/d54_model/docs/*.png
+
 # 실습 폴더 내부의 가상 환경과 파이썬 캐시도 제외한다.
 **/.venv/
 **/venv/

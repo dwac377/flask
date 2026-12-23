@@ -1,5 +1,4 @@
-
-
+import csv
 import ipaddress
 import threading
 import time
@@ -20,6 +19,10 @@ RECORD_FPS = 10                                     # 녹화 파일의 초당 �
 cameras = {}  # 등록된 카메라: 이름 -> 보드 IP. 처음에는 비어 있고, 화면에서 등록한다
 hubs = {}     # 방송허브: 카메라 이름 -> 그 카메라의 방송허브(딕셔너리)
 hubs_lock = threading.Lock()  # 방송허브 목록을 한 번에 한 사람만 고치게 하는 자물쇠
+LOG_FILE = Path("logs/detections.csv")
+LOG_SECONDS = 2
+log_lock = threading.Lock()
+LOG_FILE.parent.mkdir(exist_ok=True)
 
 
 def check_name(name) -> bool:
@@ -39,6 +42,24 @@ def check_address(text) -> bool:
         return False
     return port == "" or (port.isdigit() and int(port) <= 65535)
 
+def save_log(name, result) -> None:
+    counts = {}
+    for number in result.boxes.cls:
+        label = result.names[int(number)]
+        if label in counts:
+            counts[label] += 1
+        else:
+            counts[label] = 1
+
+    now = time.strftime("%H%M%S")
+    with log_lock:
+        with open(LOG_FILE, "a", newline="", encoding="utf-8-sig") as file:
+            writer = csv.writer(file)
+            if file.tell() == 0:
+                writer.writerow(["시각", "카메라", "종류", "개수"])
+            for label in counts:
+                writer.writerow([now, name, label, counts[label]])
+
 
 def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 장면을 방송허브에 놓는다
     """방송허브 일꾼: 카메라를 한 번만 읽어 새 장면을 방송허브에 둔다. 5초 동안 보는 사람이 없으면 멈춘다."""
@@ -49,6 +70,7 @@ def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 �
                               cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000]
     )
     quiet_since = time.time()
+    last_log = time.monotonic() - LOG_SECONDS
     writer = None      # 녹화 중일 때만 있는 파일 기록기
     next_time = 0.0    # 다음 장을 파일에 쓸 시각
     try:
@@ -92,6 +114,12 @@ def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 �
             with model_lock:
                 results = model(frame, verbose=False)
             result = results[0]
+
+            now_log = time.monotonic()
+            if now_log - last_log > 1 / LOG_SECONDS:
+                save_log(name, result)
+                last_log = now_log
+
             preview = result.plot()
             encoded, buffer = cv2.imencode('.jpg', preview)
             if encoded:
@@ -107,6 +135,7 @@ def read_camera(hub, url, name) -> None:  # 반환 없음. 일꾼으로 돌며 �
             hub["alive"] = False
             hub["recording"] = False
             hub["condition"].notify_all()
+
 
 
 def get_hub(name) -> dict:  # 반환: 방송허브(딕셔너리)
